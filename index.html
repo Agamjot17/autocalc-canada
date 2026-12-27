@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoCalc Canada | Car Payment Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #172d4d;
+        }
+
+        header {
+            background: #ffffff;
+            padding: 22px 8%;
+            border-bottom: 1px solid #e2e7ef;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #172d4d;
+        }
+
+        .logo span {
+            color: #3979c8;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .calculator {
+            background: white;
+            max-width: 600px;
+            margin: 20px auto 50px;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(20, 40, 70, 0.08);
+        }
+
+       
+        .calculator h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccd5e2;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 2px solid #3979c8;
+            border-color: #3979c8;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: #244a80;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3979c8;
+        }
+
+      .result {
+    display: none;
+    margin-top: 25px;
+    padding: 25px;
+    background: #f3f6fb;
+    border: 1px solid #dce4f0;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.result p {
+    background: white;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #e1e7f0;
+    color: #26364d;
+    font-size: 15px;
+}
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #edf4ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result h3 {
+            margin: 0 0 10px;
+        }
+
+        .payment {
+            font-size: 34px;
+            font-weight: bold;
+            color: #244a80;
+        }
+
+        .note {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .calculator {
+                margin: 15px;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            AutoCalc <span>Canada</span>
+        </div>
+    </header>
+
+    <section class="hero">
+    <h1>AutoCalc Canada</h1>
+<p class="subtitle">Your Canadian Car Payment Calculator</p>
+        <p>Estimate your monthly vehicle payments in Canada.</p>
+    </section>
+
+    <main class="calculator">
+
+        <h2>Car Payment Calculator</h2>
+
+        <label for="price">Vehicle Price (CAD)</label>
+        <input type="number" id="price" value="35000" min="1">
+
+        <label for="down">Down Payment (CAD)</label>
+        <input type="number" id="down" value="5000" min="0">
+<label for="salesTax">Sales Tax Province</label>
+<select id="salesTax">
+    <option value="0.05" selected>Alberta (5% GST)</option>
+    <option value="0.12">British Columbia (12% PST + GST)</option>
+    <option value="0.11">Saskatchewan (11% PST + GST)</option>
+    <option value="0.12">Manitoba (12% RST + GST)</option>
+    <option value="0.13">Ontario (13% HST)</option>
+    <option value="0.14">Nova Scotia (14% HST)</option>
+</select><label for="purchaseType">Purchase Type</label>
+<select id="purchaseType">
+    <option value="dealer" selected>Dealership</option>
+    <option value="private">Private Sale</option>
+</select>
+        <label for="rate">Annual Interest Rate (%)</label>
+        <input type="number" id="rate" value="6.99" min="0" max="100" step="0.01">
+
+        <label for="years">Loan Term (Years)</label>
+        <input type="number" id="years" value="5" min="1" max="10">
+
+        
+        <button onclick="calculatePayment()">Calculate Payment</button>
+       <button type="button" onclick="resetCalculator()">Reset</button>
+    Reset
+</button>
+        </button>
+
+        <div class="result" id="result">
+            <h3>Estimated Monthly Payment</h3>
+            <div class="payment" id="monthly">$0.00</div>
+            <p id="loanAmount"></p>
+            <p id="taxAmount"></p>
+            <p id="totalPaid"></p>
+            <p id="totalInterest"></p>
+        </div>
+
+        <p class="note">
+            Estimates only. Taxes, fees and other charges are not included.
+            Actual loan payments may differ.
+        </p>
+
+    </main>
+
+    <footer>
+        © 2026 AutoCalc Canada. All rights reserved.
+    </footer>
+
+    <script>
+       function calculatePayment() {
+
+    const price = Number(document.getElementById("price").value);
+    const down = Number(document.getElementById("down").value);
+    const rate = Number(document.getElementById("rate").value);
+    const years = Number(document.getElementById("years").value);
+    const taxRate = Number(document.getElementById("salesTax").value);
+
+    if (
+        !Number.isFinite(price) ||
+        !Number.isFinite(down) ||
+        !Number.isFinite(rate) ||
+        !Number.isFinite(years) ||
+        price <= 0 ||
+        down < 0 ||
+        down > price * (1 + taxRate) ||
+        rate < 0 ||
+        rate > 100 ||
+        years < 1 ||
+        years > 10 ||
+        !Number.isInteger(years)
+    ) {
+        alert("Please enter valid values.");
+        return;
+    }
+
+   const purchaseType = document.getElementById("purchaseType").value;
+
+let finalTaxRate = taxRate;
+
+if (purchaseType === "private") {
+    finalTaxRate = 0;
+}
+
+const taxAmount = price * finalTaxRate;
+const totalPrice = price + taxAmount;
+    const loan = totalPrice - down;
+
+    const monthlyRate = rate / 100 / 12;
+    const numberOfPayments = years * 12;
+
+    let payment;
+
+    if (monthlyRate === 0) {
+        payment = loan / numberOfPayments;
+    } else {
+        payment = loan * monthlyRate /
+            (1 - Math.pow(1 + monthlyRate, -numberOfPayments));
+    }
+
+    document.getElementById("monthly").textContent =
+        payment.toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+
+    document.getElementById("loanAmount").textContent =
+        "Amount financed (including estimated tax): " +
+        loan.toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+
+        document.getElementById("taxAmount").textContent =
+    "Estimated sales tax: " +
+    taxAmount.toLocaleString("en-CA", {
+        style: "currency",
+        currency: "CAD"
+    });
+
+    const totalPaid = payment * numberOfPayments;
+    const totalInterest = totalPaid - loan;
+
+    document.getElementById("totalPaid").textContent =
+        "Total amount paid: " +
+        totalPaid.toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+
+    document.getElementById("totalInterest").textContent =
+        "Total interest paid: " +
+        totalInterest.toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+
+    document.getElementById("result").style.display = "block";
+}
+   function resetCalculator() {
+    const inputs = document.querySelectorAll('input[type="number"]');
+
+    inputs[0].value = "35000";
+    inputs[1].value = "5000";
+    inputs[2].value = "6.99";
+
+   document.getElementById("years").value = "5";
+
+    document.getElementById("result").style.display = "none";
+
+    const error = document.getElementById("errorMessage");
+    if (error) {
+        error.textContent = "";
+    }
+}
+    </script>
+
+<footer>
+    <p>Payments and taxes are estimates. Actual rates and fees may vary by province, lender, and vehicle.</p>
+</footer>
+</body>
+</html>
