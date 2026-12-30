@@ -187,6 +187,8 @@
 
         <label for="down">Down Payment (CAD)</label>
         <input type="number" id="down" value="5000" min="0">
+        <label for="tradeIn">Trade-in Value (CAD)</label>
+<input type="number" id="tradeIn" value="0" min="0">
 <label for="salesTax">Sales Tax Province</label>
 <select id="salesTax">
     <option value="0.05" selected>Alberta (5% GST)</option>
@@ -205,16 +207,19 @@
 
         <label for="years">Loan Term (Years)</label>
         <input type="number" id="years" value="5" min="1" max="10">
+        <label for="frequency">Payment Frequency</label>
+<select id="frequency">
+    <option value="monthly" selected>Monthly</option>
+    <option value="biweekly">Regular Bi-weekly</option>
+    <option value="accelerated">Accelerated Bi-weekly</option>
+</select>
 
         
         <button onclick="calculatePayment()">Calculate Payment</button>
        <button type="button" onclick="resetCalculator()">Reset</button>
-    Reset
-</button>
-        </button>
 
         <div class="result" id="result">
-            <h3>Estimated Monthly Payment</h3>
+            <h3 id="paymentHeading">Estimated Monthly Payment</h3>
             <div class="payment" id="monthly">$0.00</div>
             <p id="loanAmount"></p>
             <p id="taxAmount"></p>
@@ -238,6 +243,7 @@
 
     const price = Number(document.getElementById("price").value);
     const down = Number(document.getElementById("down").value);
+    const tradeIn = Number(document.getElementById("tradeIn").value);
     const rate = Number(document.getElementById("rate").value);
     const years = Number(document.getElementById("years").value);
     const taxRate = Number(document.getElementById("salesTax").value);
@@ -249,7 +255,8 @@
         !Number.isFinite(years) ||
         price <= 0 ||
         down < 0 ||
-        down > price * (1 + taxRate) ||
+        tradeIn < 0 ||
+        down + tradeIn > price * (1 + taxRate) ||
         rate < 0 ||
         rate > 100 ||
         years < 1 ||
@@ -270,20 +277,62 @@ if (purchaseType === "private") {
 
 const taxAmount = price * finalTaxRate;
 const totalPrice = price + taxAmount;
-    const loan = totalPrice - down;
+const loan = totalPrice - down - tradeIn;
 
+    
     const monthlyRate = rate / 100 / 12;
-    const numberOfPayments = years * 12;
+const numberOfPayments = years * 12;
 
-    let payment;
+let payment;
+let totalPaid;
+let totalInterest;
 
-    if (monthlyRate === 0) {
-        payment = loan / numberOfPayments;
-    } else {
-        payment = loan * monthlyRate /
-            (1 - Math.pow(1 + monthlyRate, -numberOfPayments));
+if (monthlyRate === 0) {
+    payment = loan / numberOfPayments;
+} else {
+    payment = loan * monthlyRate /
+        (1 - Math.pow(1 + monthlyRate, -numberOfPayments));
+}
+
+const frequency = document.getElementById("frequency").value;
+
+if (frequency === "biweekly") {
+    payment = payment * 12 / 26;
+    totalPaid = payment * years * 26;
+    totalInterest = totalPaid - loan;
+
+} else if (frequency === "accelerated") {
+    payment = payment / 2;
+
+    let balance = loan;
+    totalPaid = 0;
+    let periods = 0;
+    const biweeklyRate = rate / 100 / 26;
+
+    while (balance > 0.01 && periods < 1000) {
+        let interest = balance * biweeklyRate;
+        let amount = Math.min(payment, balance + interest);
+
+        balance = balance + interest - amount;
+        totalPaid += amount;
+        periods++;
     }
 
+    totalInterest = totalPaid - loan;
+
+} else {
+    totalPaid = payment * numberOfPayments;
+    totalInterest = totalPaid - loan;
+}
+let heading = "Estimated Monthly Payment";
+
+if (frequency === "biweekly") {
+    heading = "Estimated Regular Bi-weekly Payment";
+} else if (frequency === "accelerated") {
+    heading = "Estimated Accelerated Bi-weekly Payment";
+}
+
+document.getElementById("paymentHeading").textContent = heading;
     document.getElementById("monthly").textContent =
         payment.toLocaleString("en-CA", {
             style: "currency",
@@ -304,8 +353,8 @@ const totalPrice = price + taxAmount;
         currency: "CAD"
     });
 
-    const totalPaid = payment * numberOfPayments;
-    const totalInterest = totalPaid - loan;
+    
+    
 
     document.getElementById("totalPaid").textContent =
         "Total amount paid: " +
@@ -328,9 +377,11 @@ const totalPrice = price + taxAmount;
 
     inputs[0].value = "35000";
     inputs[1].value = "5000";
-    inputs[2].value = "6.99";
+    document.getElementById("tradeIn").value = "0";
+    document.getElementById("rate").value = "6.99";
 
    document.getElementById("years").value = "5";
+   document.getElementById("frequency").value = "monthly";
 
     document.getElementById("result").style.display = "none";
 
